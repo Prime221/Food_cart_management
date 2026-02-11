@@ -1,4 +1,16 @@
 <?php session_start(); ?>
+<?php
+include 'config.php';
+
+
+$query = "SELECT id, menu_name, menu_details, price, image 
+          FROM vendor_menu 
+          ORDER BY RAND() 
+          LIMIT 8";
+
+
+$result = $conn->query($query);
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -48,6 +60,7 @@
             <?php if (!isset($_SESSION['user_id'])): ?>
               <a href="register.php">Register </a>
               <a href="login.php"> Login</a>
+              <a href="vendor_register.php"> Vendor</a>
             <?php else: ?>
               <a href="logout.php">Logout</a>
             <?php endif; ?>
@@ -219,40 +232,43 @@
           <i>Delicious meals just a click away!</i>
         </p>
       </div>
-      <div class="fav-food">
+ <div class="fav-food">
+<?php if($result->num_rows > 0): ?>
+    <?php while($row = $result->fetch_assoc()): ?>
         <div class="item">
-          <div>
-            <img src="./images/plate1.jpg" alt="plate1">
-          </div>
-          <h3>BBQ MeatBox</h3>
-          <p>View BBQ MeatBox with FrenchFries; served with special Mayo.</p>
-          <p class="fav-price">230 BDT</p>
+            <div>
+                <img src="uploads/<?php echo htmlspecialchars($row['image']); ?>" 
+                     alt="<?php echo htmlspecialchars($row['menu_name']); ?>">
+            </div>
+
+            <h3><?php echo htmlspecialchars($row['menu_name']); ?></h3>
+
+            <p>
+                <?php echo htmlspecialchars($row['menu_details']); ?>
+            </p>
+
+            <p class="fav-price">
+                <?php echo $row['price']; ?> BDT
+            </p>
+
+            <!-- ✅ Add to Cart Form -->
+            <form action="add_to_cart.php" method="POST" class="cart-form">
+                <input type="hidden" name="menu_id" value="<?php echo $row['id']; ?>">
+
+                <input type="number" name="qty" value="1" min="1" class="qty">
+
+                <button type="submit" class="add-cart-btn">
+                    Add to Cart
+                </button>
+            </form>
+
         </div>
-        <div class="item">
-          <div>
-            <img src="./images/plate2.jpg" alt="plate2">
-          </div>
-          <h3>Burgers</h3>
-          <p>Gcheddar cheese, bacon, crispy chicken or plant-based patty.</p>
-          <p class="fav-price">250-300 BDT</p>
-        </div>
-        <div class="item">
-          <div>
-            <img src="./images/CrispyKoreanBBQ.jpg" alt="bbq">
-          </div>
-          <h3>Korean BBQ</h3>
-          <p>Experience the perfect blend of taste. Bet u'll order again.</p>
-          <p class="fav-price">280 BDT</p>
-        </div>
-        <div class="item">
-          <div>
-            <img src="./images/plate4.jpg" alt="plate4">
-          </div>
-          <h3>PotatoWedges</h3>
-          <p>Discover a world of culinary delights at TastyWheel BD! </p>
-          <p class="fav-price">180 BDT</p>
-        </div>
-      </div>
+    <?php endwhile; ?>
+<?php else: ?>
+    <p>No menu available right now.</p>
+<?php endif; ?>
+</div>
+
       <div class="dsgn"></div>
     </div>
     <div class="letter">
